@@ -1,0 +1,218 @@
+Gizmo {
+ tile_color 0x23fff7ff
+ label "v0.5\n\[if \[value invert] \{return \"<font color=red>\"\} else \{return \"<font color=white>\"\}] \[if \[value invert] \{return \"Reversed\"\} else \{return \"Direct\"\}]\n"
+ note_font Arial
+ note_font_size 15
+ addUserKnob {20 Neutralizer}
+ addUserKnob {41 Tint T Grade1.Tint}
+ addUserKnob {41 Temp T Grade1.Temp}
+ addUserKnob {26 ""}
+ addUserKnob {41 EV T OCIOCDLTransform.EV}
+ addUserKnob {26 ""}
+ addUserKnob {41 contrast T OCIOCDLTransform.contrast}
+ addUserKnob {26 ""}
+ addUserKnob {41 offset_1 l offset T OCIOCDLTransform.offset_1}
+ addUserKnob {26 ""}
+ addUserKnob {41 saturation_1 l saturation T OCIOCDLTransform.saturation_1}
+ addUserKnob {26 ""}
+ addUserKnob {41 power_1 l "power (check info)" T OCIOCDLTransform.power_1}
+ addUserKnob {26 ""}
+ addUserKnob {6 invert l "invert direction" +STARTLINE}
+ addUserKnob {26 ""}
+ addUserKnob {20 info l "info / colorspace"}
+ addUserKnob {26 info_text l "" +STARTLINE T "On Power: \nInvert is mathematically exact only when Power=1 and no clamping is applied.\nWith Power≠1 results depend on pixel sign/range; use at your own risk, check reversibility."}
+ addUserKnob {26 ""}
+ addUserKnob {26 Colorspace_text l "" +STARTLINE T "WB assumes ACEScg scene_linear: ACEScg->XYZ(D60)->Bradford LMS\n\nCDL working_space: default is scene_linear.\n\nChange ONLY if OCIOCDLTransform complains because your OCIO config uses a different linear space name.\n\nNote: changing CDL working_space does NOT change the WB matrices (ACEScg-based).\n"}
+ addUserKnob {41 working_space l "OCIO CDLTransform working space" T OCIOCDLTransform.working_space}
+ addUserKnob {26 ""}
+ addUserKnob {26 ver l "" +STARTLINE T "Neutralizer v0.5 / Alex Vaitvud / ∀x ∃f D(f,x)"}
+}
+ Input {
+  inputs 0
+  name Input1
+  xpos -590
+  ypos 183
+ }
+set N5b934800 [stack 0]
+ OCIOCDLTransform {
+  slope {{parent.OCIOCDLTransform.slope} {parent.OCIOCDLTransform.slope} {parent.OCIOCDLTransform.slope}}
+  offset {{parent.OCIOCDLTransform.offset} {parent.OCIOCDLTransform.offset} {parent.OCIOCDLTransform.offset}}
+  power {{parent.OCIOCDLTransform.power} {parent.OCIOCDLTransform.power} {parent.OCIOCDLTransform.power}}
+  saturation {{parent.OCIOCDLTransform.saturation}}
+  invert true
+  working_space {{OCIOCDLTransform.working_space}}
+  name OCIOCDLTransform3
+  note_font Arial
+  xpos -480
+  ypos 278
+ }
+ ColorMatrix {
+  matrix {
+      {0.6624541811 0.1340042065 0.156187687}
+      {0.2722287168 0.6740817658 0.0536895174}
+      {-0.0055746495 0.0040607335 1.0103391}
+    }
+  name ColorMatrix3
+  label ACEScg→XYZ(D60)
+  note_font Arial
+  xpos -480
+  ypos 320
+ }
+ ColorMatrix {
+  matrix {
+      {0.9869929055 -0.1470542564 0.1599626517}
+      {0.4323052697 0.5183602715 0.0492912282}
+      {-0.0085286646 0.0400428217 0.9684866958}
+    }
+  invert true
+  name ColorMatrix4
+  label "XYZ(D60)→Bradford LMS"
+  note_font Arial
+  xpos -480
+  ypos 368
+ }
+ Grade {
+  white {{1/Grade1.white.r} {1/Grade1.white.g} {1/Grade1.white.b} 1}
+  black_clamp false
+  name Grade2
+  note_font Arial
+  xpos -480
+  ypos 422
+ }
+ ColorMatrix {
+  matrix {
+      {0.9869929055 -0.1470542564 0.1599626517}
+      {0.4323052697 0.5183602715 0.0492912282}
+      {-0.0085286646 0.0400428217 0.9684866958}
+    }
+  name ColorMatrix1
+  label "Bradford LMS→XYZ(D60)"
+  note_font Arial
+  xpos -480
+  ypos 464
+ }
+ ColorMatrix {
+  matrix {
+      {0.6624541811 0.1340042065 0.156187687}
+      {0.2722287168 0.6740817658 0.0536895174}
+      {-0.0055746495 0.0040607335 1.0103391}
+    }
+  invert true
+  name ColorMatrix7
+  label XYZ(D60)→ACEScg
+  note_font Arial
+  xpos -480
+  ypos 512
+ }
+ Dot {
+  name Dot2
+  label inverted
+  note_font Arial
+  note_font_size 21
+  xpos -446
+  ypos 570
+ }
+push $N5b934800
+ ColorMatrix {
+  matrix {
+      {0.6624541811 0.1340042065 0.156187687}
+      {0.2722287168 0.6740817658 0.0536895174}
+      {-0.0055746495 0.0040607335 1.0103391}
+    }
+  name ColorMatrix6
+  label ACEScg→XYZ(D60)
+  note_font Arial
+  xpos -700
+  ypos 272
+ }
+ ColorMatrix {
+  matrix {
+      {0.9869929055 -0.1470542564 0.1599626517}
+      {0.4323052697 0.5183602715 0.0492912282}
+      {-0.0085286646 0.0400428217 0.9684866958}
+    }
+  invert true
+  name ColorMatrix10
+  label "XYZ(D60)→Bradford LMS"
+  note_font Arial
+  xpos -700
+  ypos 320
+ }
+ Grade {
+  white {{"exp(  0.27496448443183014*Temp + -0.10072360682881605*Tint )"} {"exp(  0.11959979425869582*Temp +  0.14369341278679257*Tint )"} {"exp( -0.39456427869052596*Temp + -0.04296980595797652*Tint )"} 1}
+  black_clamp false
+  name Grade1
+  note_font Arial
+  xpos -700
+  ypos 374
+  addUserKnob {20 User}
+  addUserKnob {7 Tint R -1 1}
+  addUserKnob {7 Temp R -1 1}
+ }
+ ColorMatrix {
+  matrix {
+      {0.9869929055 -0.1470542564 0.1599626517}
+      {0.4323052697 0.5183602715 0.0492912282}
+      {-0.0085286646 0.0400428217 0.9684866958}
+    }
+  name ColorMatrix9
+  label "Bradford LMS→XYZ(D60)"
+  note_font Arial
+  xpos -700
+  ypos 416
+ }
+ ColorMatrix {
+  matrix {
+      {0.6624541811 0.1340042065 0.156187687}
+      {0.2722287168 0.6740817658 0.0536895174}
+      {-0.0055746495 0.0040607335 1.0103391}
+    }
+  invert true
+  name ColorMatrix5
+  label XYZ(D60)→ACEScg
+  note_font Arial
+  xpos -700
+  ypos 464
+ }
+ OCIOCDLTransform {
+  slope {{max(contrast*pow(2,EV),1e-6)} {max(contrast*pow(2,EV),1e-6)} {max(contrast*pow(2,EV),1e-6)}}
+  offset {{0.18*(1-contrast)+offset_1} {0.18*(1-contrast)+offset_1} {0.18*(1-contrast)+offset_1}}
+  power {{max(power_1,.001)} {max(power_1,.001)} {max(power_1,.001)}}
+  saturation {{clamp(saturation_1,1e-3,1e4)}}
+  working_space scene_linear
+  name OCIOCDLTransform
+  note_font Arial
+  xpos -700
+  ypos 518
+  addUserKnob {20 User}
+  addUserKnob {7 EV R -4 4}
+  addUserKnob {7 contrast R 0.01 2}
+  contrast 1
+  addUserKnob {7 offset_1 l offset R -0.1 0.1}
+  addUserKnob {7 power_1 R 0.5 1.5}
+  power_1 1
+  addUserKnob {7 saturation_1 R 0.01 2}
+  saturation_1 1
+ }
+ Dot {
+  name Dot1
+  label direct
+  note_font Arial
+  note_font_size 21
+  xpos -666
+  ypos 570
+ }
+ Switch {
+  inputs 2
+  which {{parent.invert}}
+  name Switch1
+  note_font Arial
+  xpos -590
+  ypos 566
+ }
+ Output {
+  name Output1
+  xpos -590
+  ypos 615
+ }
+end_group
